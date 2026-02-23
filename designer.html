@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Padmasree & Thread — Color Designer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a, #1a1510, #0a0a0a);
+            min-height: 100vh;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+            padding: 18px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .header .back-link {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.4rem;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .header .back-link:active {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #d4af37;
+            letter-spacing: 1px;
+            flex: 1;
+        }
+
+        /* ===== Layout ===== */
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 16px 60px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 1024px) {
+            .app {
+                grid-template-columns: 320px 1fr;
+            }
+        }
+
+        /* ===== Sidebar Panel ===== */
+        .panel {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            padding: 20px;
+        }
+
+        .panel-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255, 255, 255, 0.35);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        /* ===== Design Selector ===== */
+        .design-select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='white'%3E%3Cpath d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            transition: border-color 0.3s;
+        }
+
+        .design-select:focus {
+            border-color: rgba(212, 175, 55, 0.5);
+        }
+
+        .design-select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        /* ===== Part Tabs ===== */
+        .part-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .part-tab {
+            padding: 8px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85rem;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            text-transform: capitalize;
+            transition: all 0.2s;
+        }
+
+        .part-tab:active {
+            transform: scale(0.95);
+        }
+
+        .part-tab.active {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.3), rgba(184, 148, 31, 0.3));
+            border-color: rgba(212, 175, 55, 0.4);
+            color: #fff;
+        }
+
+        /* ===== Cloth Color Picker ===== */
+        .cloth-section {
+            margin-top: 20px;
+        }
+
+        .cloth-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .cloth-swatch {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .cloth-swatch:hover {
+            transform: scale(1.1);
+        }
+
+        .cloth-swatch.active {
+            border-color: #d4af37;
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.4);
+        }
+
+        .cloth-swatch.active::after {
+            content: '✓';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .cloth-custom-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .cloth-custom-label {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* ===== Color Pickers ===== */
+        .colors-section {
+            margin-top: 20px;
+        }
+
+        .color-layers {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .color-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .color-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            min-width: 65px;
+            font-weight: 500;
+        }
+
+        .color-picker-wrap {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .color-picker-wrap:active {
+            transform: scale(0.92);
+        }
+
+        .color-picker-wrap input[type="color"] {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            border: none;
+            cursor: pointer;
+            background: none;
+        }
+
+        .color-hex {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.4);
+            font-family: 'Courier New', monospace;
+        }
+
+        /* ===== Presets ===== */
+        .presets-section {
+            margin-top: 20px;
+        }
+
+        .preset-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .preset-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.04);
+            cursor: pointer;
+            font-family: inherit;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.72rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .preset-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+
+        .preset-btn:active {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .preset-dots {
+            display: flex;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .preset-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        /* ===== Canvas Area ===== */
+        .canvas-area {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            min-height: 500px;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            aspect-ratio: 1;
+            background: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .canvas-container canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .canvas-info {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .canvas-info strong {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* ===== Loading ===== */
+        .loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 12px;
+            border-radius: 16px;
+            z-index: 10;
+            transition: opacity 0.3s;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e0e0e0;
+            border-top-color: #d4af37;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .loading-text {
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ===== Empty State ===== */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            min-height: 400px;
+            color: rgba(0, 0, 0, 0.25);
+            font-size: 1.1rem;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .empty-state .icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .header {
+                padding: 12px 14px;
+                gap: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.05rem;
+            }
+
+            .header .back-link {
+                font-size: 1.2rem;
+            }
+
+            .app {
+                padding: 12px 10px 40px;
+                gap: 14px;
+            }
+
+            .panel {
+                padding: 14px;
+                border-radius: 16px;
+            }
+
+            .design-select {
+                padding: 12px 14px;
+                font-size: 0.95rem;
+                border-radius: 12px;
+            }
+
+            .part-tabs {
+                gap: 6px;
+                margin-top: 12px;
+            }
+
+            .part-tab {
+                padding: 7px 12px;
+                font-size: 0.8rem;
+                border-radius: 10px;
+            }
+
+            .color-row {
+                gap: 10px;
+            }
+
+            .color-picker-wrap {
+                width: 38px;
+                height: 38px;
+                border-radius: 10px;
+            }
+
+            .color-label {
+                font-size: 0.75rem;
+                min-width: 55px;
+            }
+
+            .color-hex {
+                font-size: 0.7rem;
+            }
+
+            .preset-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 5px;
+            }
+
+            .preset-btn {
+                padding: 7px 8px;
+                font-size: 0.68rem;
+                gap: 5px;
+                border-radius: 8px;
+            }
+
+            .preset-dot {
+                width: 8px;
+                height: 8px;
+            }
+
+            .canvas-area {
+                padding: 12px;
+                border-radius: 16px;
+                min-height: 300px;
+            }
+
+            .canvas-container {
+                max-width: 100%;
+                border-radius: 12px;
+            }
+
+            .canvas-info {
+                font-size: 0.75rem;
+                margin-top: 10px;
+            }
+
+            .empty-state {
+                min-height: 250px;
+                font-size: 0.95rem;
+                padding: 24px;
+            }
+
+            .empty-state .icon {
+                font-size: 2.2rem;
+            }
+        }
+
+        /* Extra small screens (iPhone SE, small phones) */
+        @media (max-width: 400px) {
+            .header h1 {
+                font-size: 0.95rem;
+            }
+
+            .preset-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .part-tab {
+                padding: 6px 10px;
+                font-size: 0.75rem;
+            }
+
+            .panel-title {
+                font-size: 0.7rem;
+                letter-spacing: 1px;
+            }
+        }
+
+        /* ===== All Parts View ===== */
+        .all-parts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+            gap: 16px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .all-parts-card {
+            background: #1a1a1a;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .all-parts-card canvas {
+            width: 100%;
+            aspect-ratio: 1;
+            display: block;
+        }
+
+        .all-parts-card .part-name {
+            text-align: center;
+            padding: 8px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-transform: capitalize;
+            color: #333;
+            background: #f8f8f8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <a href="portfolio.html" class="back-link" aria-label="Back to Portfolio">&larr;</a>
+        <img src="logo.png" alt="Padmasree &amp; Thread" style="height:32px;">
+        <span class="brand-title">Padmasree <span style="font-weight:300;opacity:0.7">&amp;</span> Thread</span>
+        <h1>Color Designer</h1>
+    </div>
+
+    <div class="app">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Design Picker -->
+            <div class="panel">
+                <div class="panel-title">Select Design</div>
+                <select class="design-select" id="designSelect" disabled>
+                    <option value="">Loading designs...</option>
+                </select>
+                <div class="part-tabs" id="partTabs"></div>
+            </div>
+
+            <!-- Color Pickers -->
+            <div class="panel colors-section" id="colorsPanel" style="display:none">
+                <div class="panel-title">Thread Colors</div>
+                <div class="color-layers" id="colorLayers"></div>
+            </div>
+
+            <!-- Cloth Color -->
+            <div class="panel cloth-section" id="clothPanel" style="display:none">
+                <div class="panel-title">Cloth / Background Color</div>
+                <div class="cloth-presets" id="clothPresets"></div>
+                <div class="cloth-custom-row">
+                    <span class="cloth-custom-label">Custom:</span>
+                    <div class="color-picker-wrap" style="width:32px;height:32px;border-radius:8px;">
+                        <input type="color" id="clothColorPicker" value="#1a1a1a">
+                    </div>
+                    <span class="color-hex" id="clothHex">#1a1a1a</span>
+                </div>
+            </div>
+
+            <!-- Presets -->
+            <div class="panel presets-section" id="presetsPanel" style="display:none">
+                <div class="panel-title">Quick Palettes</div>
+                <div class="preset-grid" id="presetGrid"></div>
+            </div>
+        </div>
+
+        <!-- Canvas -->
+        <div class="canvas-area" id="canvasArea">
+            <div class="canvas-container" id="canvasContainer" style="display:none">
+                <canvas id="stitchCanvas"></canvas>
+                <div class="loading-overlay hidden" id="loadingOverlay">
+                    <div class="spinner"></div>
+                    <div class="loading-text">Loading design...</div>
+                </div>
+            </div>
+            <div class="all-parts-grid" id="allPartsGrid" style="display:none"></div>
+            <div class="empty-state" id="emptyState">
+                <div class="icon">&#x1F3A8;</div>
+                <div>Select a design to start<br>customizing colors</div>
+            </div>
+            <div class="canvas-info" id="canvasInfo"></div>
+        </div>
+    </div>
+
+    <!-- Global registration functions MUST be defined before loading any external .js data files -->
+    <script>
+        // ===== Global data store =====
+        var designIndex = {};
+        var stitchDataStore = {};  // { "H99/back": data, ... }
+        var pendingLoads = 0;
+        var loadCallbacks = [];
+
+        // Called by stitch_data/index.js
+        function registerDesignIndex(index) {
+            designIndex = index;
+        }
+
+        // Called by each stitch_data/H99/back.js etc.
+        function registerStitchData(designId, partName, data) {
+            var key = designId + '/' + partName;
+            stitchDataStore[key] = data;
+            pendingLoads--;
+            if (pendingLoads <= 0 && loadCallbacks.length > 0) {
+                var cbs = loadCallbacks.slice();
+                loadCallbacks = [];
+                cbs.forEach(function (cb) { cb(); });
+            }
+        }
+    </script>
+    <!-- Design index embedded directly so it works even when file:// blocks external scripts -->
+
+    <script>
+        // ===== Embedded design index =====
+        registerDesignIndex({ "H1": ["BACK", "FRONT", "HAND"], "H2": ["back", "booti", "front", "hand"], "H3": ["back", "booti", "front", "hand"], "H4": ["back", "front", "hand"], "H5": ["back", "front", "hand"], "H6": ["bavk", "front", "hand"], "H7": ["back", "front", "hand"], "H8": ["back", "front", "hand"], "H9": ["back", "booti", "booti 2", "front", "hand"], "H10": ["back", "front", "hand"], "H11": ["back", "front", "hand"], "H12": ["back", "booti", "front", "hand"], "H13": ["back", "booti", "front", "hand"], "H14": ["back", "booti", "front", "hand"], "H15": ["back", "booti", "front", "hand"], "H16": ["back", "f", "front", "hand"], "H17": ["back", "booti", "front", "hand"], "H18": ["back", "front", "hand"], "H19": ["a", "b"], "H20": ["back", "booti", "front", "hand"], "H21": ["back", "front", "hand"], "H22": ["back", "front", "hand"], "H23": ["back", "front", "hand"], "H24": ["back", "front", "hand"], "H25": ["back", "front", "hand"], "H26": ["back", "front", "hand"], "H27": ["back", "front", "half hand", "hand"], "H28": ["back", "front", "hand"], "H29": ["back", "front", "hand"], "H30": ["back", "front", "hand"], "H31": ["back", "booti 1", "booti 2", "front", "hand"], "H32": ["back", "booti", "front", "hand"], "H33": ["back", "booti", "front", "hand"], "H34": ["back", "front", "hand"], "H35": ["back", "booti 1", "booti 2", "front", "hand"], "H36": ["back", "booti", "front", "hand"], "H37": ["back", "booti", "front", "hand"], "H38": ["back", "booti", "front", "hand"], "H39": ["back", "booti", "booti 2", "front", "hand"], "H40": ["back", "booti 1", "booti 2", "booti 3", "front", "hand"], "H41": ["back", "front", "hand"], "H42": ["back", "booti", "front", "hand"], "H43": ["a1", "a2", "a3", "a4"], "H44": ["back", "booti", "booti 2", "front", "hand"], "H45": ["back", "booti 1", "booti 2", "front", "hand"], "H46": ["back", "booti", "front", "hand"], "H47": ["back", "booti", "front", "hand"], "H48": ["back", "booti", "front", "hand"], "H49": ["back", "front", "hand"], "H50": ["back", "front", "hand"], "H51": ["back", "front", "hand"], "H52": ["BACK 2", "BACK A1", "BOOTI", "FRONT", "HAND", "new back", "new front"], "H53": ["bacak 2", "back", "boota", "front", "hand"], "H54": ["back", "booti", "front", "hand"], "H55": ["back", "front", "hand"], "H56": ["back", "front", "hand"], "H57": ["back", "booti", "booti 2", "front", "hand"], "H58": ["back", "booti", "front", "hand"], "H59": ["back", "front", "hand"], "H60": ["back", "border", "front", "hand"], "H61": ["back", "front", "hand"], "H62": ["back", "front", "hand"], "H63": ["back", "front", "hand"], "H64": ["back", "booti", "front", "hand"], "H65": ["back", "booti", "front", "hand"], "H66": ["back", "booti", "front", "hand"], "H67": ["back", "booti", "front", "hand"], "H68": ["back", "booti", "front", "hand"], "H69": ["back", "front", "half hand", "hand"], "H70": ["back", "booti", "front", "hand"], "H71": ["back", "booti", "front", "hand"], "H72": ["back", "front", "hand"], "H73": ["back", "booti", "front", "hand"], "H74": ["back", "front", "front 2", "hand"], "H75": ["back", "front", "hand"], "H76": ["back", "front", "hand", "hand border"], "H77": ["back", "front", "hand"], "H78": ["back", "front", "hand"], "H79": ["back", "booti", "front", "hand"], "H80": ["back", "booti 1", "booti 2", "front", "hand"], "H81": ["back", "front", "hand", "hand border"], "H82": ["back", "booti", "front", "hand", "hand border"], "H83": ["back", "booti", "front", "hand"], "H84": ["back", "front", "hand"], "H85": ["BACK", "FRONT", "HALF HAND", "HAND"], "H86": ["back", "boota", "boota 2", "front", "hand"], "H87": ["back", "boota", "front", "hand"], "H88": ["back", "front", "hand"], "H89": ["back", "front", "hand"], "H90": ["back", "booti", "front", "hand"], "H91": ["back", "booti", "front", "hand"], "H92": ["back", "front", "hand"], "H93": ["back", "front", "hand"], "H94": ["back", "front", "hand"], "H95": ["back", "front", "hand"], "H96": ["back", "front", "hand"], "H97": ["back", "booti", "front", "hand", "hand border"], "H98": ["back", "booti", "front", "hand"], "H99": ["back", "back 2", "front", "hand"], "H100": ["back", "front", "hand"] });
+
+        // ===== State =====
+        var currentDesign = null;
+        var currentPart = null;
+        var layerColors = [];
+        var totalLayers = 0;
+        var clothColor = '#1a1a1a';
+
+        // ===== Cloth Color Presets =====
+        var CLOTH_PRESETS = [
+            { name: 'White', color: '#FFFFFF' },
+            { name: 'Cream', color: '#FFFDD0' },
+            { name: 'Peach', color: '#FFDAB9' },
+            { name: 'Red', color: '#CC0000' },
+            { name: 'Maroon', color: '#800000' },
+            { name: 'Navy', color: '#000080' },
+            { name: 'Green', color: '#006400' },
+            { name: 'Black', color: '#1a1a1a' }
+        ];
+
+        // ===== Default palette colors (Royal Gold to match homepage branding) =====
+        var DEFAULT_COLORS = [
+            '#FFD700', '#B8860B', '#DAA520', '#CD853F', '#8B4513',
+            '#D2691E', '#F4A460', '#DEB887', '#FFDEAD', '#FFE4B5'
+        ];
+
+        // ===== Presets =====
+        var PRESETS = [
+            { name: 'Traditional', colors: ['#B8860B', '#8B0000', '#006400', '#4B0082', '#FF8C00', '#800020', '#2F4F4F', '#CD853F', '#8B4513', '#DAA520'] },
+            { name: 'Royal Gold', colors: ['#FFD700', '#B8860B', '#DAA520', '#CD853F', '#8B4513', '#D2691E', '#F4A460', '#DEB887', '#FFDEAD', '#FFE4B5'] },
+            { name: 'Pastel', colors: ['#FFB3BA', '#BAFFC9', '#BAE1FF', '#FFFFBA', '#E8BAFF', '#FFD9BA', '#B3FFE0', '#FFB3E6', '#C9BAFF', '#BAFFF5'] },
+            { name: 'Ocean', colors: ['#006994', '#0077B6', '#0096C7', '#00B4D8', '#48CAE4', '#90E0EF', '#ADE8F4', '#CAF0F8', '#023E8A', '#03045E'] },
+            { name: 'Sunset', colors: ['#FF0000', '#FF4500', '#FF6347', '#FF7F50', '#FFA07A', '#FF8C00', '#FFD700', '#FF69B4', '#DC143C', '#B22222'] },
+            { name: 'Forest', colors: ['#228B22', '#006400', '#2E8B57', '#3CB371', '#66CDAA', '#8FBC8F', '#556B2F', '#6B8E23', '#808000', '#BDB76B'] },
+            { name: 'Berry', colors: ['#8B008B', '#800080', '#9400D3', '#9932CC', '#BA55D3', '#DA70D6', '#FF00FF', '#C71585', '#DB7093', '#FF1493'] },
+            { name: 'Monochrome', colors: ['#000000', '#1A1A1A', '#333333', '#4D4D4D', '#666666', '#808080', '#999999', '#B3B3B3', '#CCCCCC', '#E6E6E6'] }
+        ];
+
+        // ===== Dynamic script loader =====
+        function loadDesignScripts(designId, callback) {
+            var parts = designIndex[designId];
+            if (!parts) return;
+
+            // Check which parts are already loaded
+            var toLoad = [];
+            for (var i = 0; i < parts.length; i++) {
+                var key = designId + '/' + parts[i];
+                if (!stitchDataStore[key]) {
+                    toLoad.push(parts[i]);
+                }
+            }
+
+            if (toLoad.length === 0) {
+                callback();
+                return;
+            }
+
+            pendingLoads = toLoad.length;
+            loadCallbacks.push(callback);
+
+            for (var j = 0; j < toLoad.length; j++) {
+                var script = document.createElement('script');
+                script.src = 'stitch_data/' + designId + '/' + toLoad[j] + '.js';
+                script.onerror = function () {
+                    pendingLoads--;
+                    if (pendingLoads <= 0) {
+                        var cbs = loadCallbacks.slice();
+                        loadCallbacks = [];
+                        cbs.forEach(function (cb) { cb(); });
+                    }
+                };
+                document.head.appendChild(script);
+            }
+        }
+
+        // ===== Initialization =====
+        function init() {
+            // Check if index loaded
+            if (!designIndex || Object.keys(designIndex).length === 0) {
+                document.getElementById('emptyState').innerHTML =
+                    '<div class="icon">&#x26A0;</div><div>Could not load design index.<br>Make sure stitch_data/ folder is in the same directory.</div>';
+                return;
+            }
+
+            // Populate design dropdown
+            var select = document.getElementById('designSelect');
+            select.innerHTML = '<option value="">Choose a design...</option>';
+            select.disabled = false;
+
+            var designIds = Object.keys(designIndex);
+            for (var i = 0; i < designIds.length; i++) {
+                var opt = document.createElement('option');
+                opt.value = designIds[i];
+                opt.textContent = designIds[i] + ' (' + designIndex[designIds[i]].length + ' parts)';
+                select.appendChild(opt);
+            }
+
+            select.addEventListener('change', function () {
+                if (select.value) loadDesign(select.value);
+            });
+
+            // Build preset buttons
+            buildPresets();
+            buildClothPresets();
+
+            // Pre-select from URL if specified
+            var params = new URLSearchParams(window.location.search);
+            var preselect = params.get('design');
+            if (preselect && designIndex[preselect]) {
+                select.value = preselect;
+                loadDesign(preselect);
+            }
+
+            // Auto-apply palette from URL (e.g. ?palette=royal_gold)
+            var paletteParam = params.get('palette');
+            if (paletteParam) {
+                var paletteName = paletteParam.replace(/_/g, ' ').toLowerCase();
+                for (var p = 0; p < PRESETS.length; p++) {
+                    if (PRESETS[p].name.toLowerCase() === paletteName) {
+                        // Apply after a short delay so colors are set up
+                        (function (colors) {
+                            setTimeout(function () { applyPreset(colors); }, 500);
+                        })(PRESETS[p].colors);
+                        break;
+                    }
+                }
+            }
+        }
+
+        // ===== Load Design =====
+        function loadDesign(designId) {
+            currentDesign = designId;
+            showLoading(true);
+
+            loadDesignScripts(designId, function () {
+                var parts = designIndex[designId];
+
+                // Build part tabs
+                var tabsEl = document.getElementById('partTabs');
+                tabsEl.innerHTML = '';
+
+                var allTab = document.createElement('button');
+                allTab.className = 'part-tab active';
+                allTab.textContent = 'All Parts';
+                allTab.onclick = function () { selectPart(null); };
+                tabsEl.appendChild(allTab);
+
+                for (var i = 0; i < parts.length; i++) {
+                    (function (part) {
+                        var tab = document.createElement('button');
+                        tab.className = 'part-tab';
+                        tab.textContent = part;
+                        tab.setAttribute('data-part', part);
+                        tab.onclick = function () { selectPart(part); };
+                        tabsEl.appendChild(tab);
+                    })(parts[i]);
+                }
+
+                // Determine total layers across all parts
+                totalLayers = 0;
+                for (var j = 0; j < parts.length; j++) {
+                    var key = designId + '/' + parts[j];
+                    if (stitchDataStore[key]) {
+                        totalLayers = Math.max(totalLayers, stitchDataStore[key].numLayers);
+                    }
+                }
+
+                setupColorPickers(totalLayers);
+                showLoading(false);
+                selectPart(null);
+            });
+        }
+
+        // ===== Select Part =====
+        function selectPart(partName) {
+            currentPart = partName;
+
+            var tabs = document.querySelectorAll('.part-tab');
+            for (var i = 0; i < tabs.length; i++) {
+                if (partName === null) {
+                    tabs[i].classList.toggle('active', tabs[i].textContent === 'All Parts');
+                } else {
+                    tabs[i].classList.toggle('active', tabs[i].getAttribute('data-part') === partName);
+                }
+            }
+
+            document.getElementById('emptyState').style.display = 'none';
+
+            if (partName === null) {
+                renderAllParts();
+            } else {
+                renderSinglePart(partName);
+            }
+            updateInfo();
+        }
+
+        // ===== Render All Parts =====
+        function renderAllParts() {
+            var container = document.getElementById('canvasContainer');
+            var grid = document.getElementById('allPartsGrid');
+            container.style.display = 'none';
+            grid.style.display = 'grid';
+            grid.innerHTML = '';
+
+            var parts = designIndex[currentDesign];
+            for (var i = 0; i < parts.length; i++) {
+                var key = currentDesign + '/' + parts[i];
+                var data = stitchDataStore[key];
+                if (!data) continue;
+
+                var card = document.createElement('div');
+                card.className = 'all-parts-card';
+
+                var canvas = document.createElement('canvas');
+                canvas.width = 800;
+                canvas.height = 800;
+                card.appendChild(canvas);
+
+                var label = document.createElement('div');
+                label.className = 'part-name';
+                label.textContent = parts[i];
+                card.appendChild(label);
+
+                grid.appendChild(card);
+                renderStitchData(canvas, data);
+            }
+        }
+
+        // ===== Render Single Part =====
+        function renderSinglePart(partName) {
+            var container = document.getElementById('canvasContainer');
+            var grid = document.getElementById('allPartsGrid');
+            container.style.display = 'block';
+            grid.style.display = 'none';
+
+            var key = currentDesign + '/' + partName;
+            var data = stitchDataStore[key];
+            if (!data) return;
+
+            var canvas = document.getElementById('stitchCanvas');
+            canvas.width = 800;
+            canvas.height = 800;
+            renderStitchData(canvas, data);
+        }
+
+        // ===== Core Canvas Renderer =====
+        function renderStitchData(canvas, data) {
+            var ctx = canvas.getContext('2d');
+            var W = canvas.width;
+            var H = canvas.height;
+            var PAD = 40;
+
+            ctx.fillStyle = clothColor;
+            ctx.fillRect(0, 0, W, H);
+
+            if (!data.segments || data.segments.length === 0) return;
+
+            var b = data.bounds;
+            var dw = b.maxX - b.minX;
+            var dh = b.maxY - b.minY;
+            if (dw === 0 || dh === 0) return;
+
+            var avail = W - 2 * PAD;
+            var scale = Math.min(avail / dw, avail / dh);
+
+            var sw = dw * scale;
+            var sh = dh * scale;
+            var ox = (W - sw) / 2;
+            var oy = (H - sh) / 2;
+
+            ctx.lineWidth = 1.8;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            for (var s = 0; s < data.segments.length; s++) {
+                var seg = data.segments[s];
+                if (!seg.p || seg.p.length < 2) continue;
+
+                var colorIdx = seg.l % layerColors.length;
+                ctx.strokeStyle = layerColors[colorIdx] || DEFAULT_COLORS[colorIdx % DEFAULT_COLORS.length];
+
+                ctx.beginPath();
+                ctx.moveTo((seg.p[0][0] - b.minX) * scale + ox, (seg.p[0][1] - b.minY) * scale + oy);
+
+                for (var i = 1; i < seg.p.length; i++) {
+                    ctx.lineTo((seg.p[i][0] - b.minX) * scale + ox, (seg.p[i][1] - b.minY) * scale + oy);
+                }
+                ctx.stroke();
+            }
+        }
+
+        // ===== Redraw =====
+        function redraw() {
+            if (!currentDesign) return;
+
+            if (currentPart === null) {
+                var cards = document.querySelectorAll('.all-parts-card');
+                var parts = designIndex[currentDesign];
+                for (var i = 0; i < cards.length; i++) {
+                    var key = currentDesign + '/' + parts[i];
+                    var data = stitchDataStore[key];
+                    if (data) renderStitchData(cards[i].querySelector('canvas'), data);
+                }
+            } else {
+                renderSinglePart(currentPart);
+            }
+        }
+
+        // ===== Color Pickers =====
+        function setupColorPickers(numLayers) {
+            var container = document.getElementById('colorLayers');
+            var panel = document.getElementById('colorsPanel');
+            var presetsPanel = document.getElementById('presetsPanel');
+            container.innerHTML = '';
+
+            var clothPanel = document.getElementById('clothPanel');
+            if (numLayers === 0) {
+                panel.style.display = 'none';
+                presetsPanel.style.display = 'none';
+                clothPanel.style.display = 'none';
+                return;
+            }
+
+            panel.style.display = 'block';
+            presetsPanel.style.display = 'block';
+            clothPanel.style.display = 'block';
+
+            while (layerColors.length < numLayers) {
+                layerColors.push(DEFAULT_COLORS[layerColors.length % DEFAULT_COLORS.length]);
+            }
+            layerColors = layerColors.slice(0, numLayers);
+
+            for (var i = 0; i < numLayers; i++) {
+                (function (idx) {
+                    var row = document.createElement('div');
+                    row.className = 'color-row';
+
+                    var label = document.createElement('span');
+                    label.className = 'color-label';
+                    label.textContent = 'Layer ' + (idx + 1);
+
+                    var wrap = document.createElement('div');
+                    wrap.className = 'color-picker-wrap';
+
+                    var input = document.createElement('input');
+                    input.type = 'color';
+                    input.value = layerColors[idx];
+                    input.setAttribute('data-idx', idx);
+                    input.addEventListener('input', function (e) {
+                        layerColors[idx] = e.target.value;
+                        document.getElementById('hex-' + idx).textContent = e.target.value;
+                        redraw();
+                    });
+                    wrap.appendChild(input);
+
+                    var hex = document.createElement('span');
+                    hex.className = 'color-hex';
+                    hex.id = 'hex-' + idx;
+                    hex.textContent = layerColors[idx];
+
+                    row.appendChild(label);
+                    row.appendChild(wrap);
+                    row.appendChild(hex);
+                    container.appendChild(row);
+                })(i);
+            }
+        }
+
+        // ===== Presets =====
+        function buildPresets() {
+            var grid = document.getElementById('presetGrid');
+            grid.innerHTML = '';
+
+            for (var p = 0; p < PRESETS.length; p++) {
+                (function (preset) {
+                    var btn = document.createElement('button');
+                    btn.className = 'preset-btn';
+
+                    var dots = document.createElement('div');
+                    dots.className = 'preset-dots';
+                    for (var d = 0; d < Math.min(4, preset.colors.length); d++) {
+                        var dot = document.createElement('div');
+                        dot.className = 'preset-dot';
+                        dot.style.background = preset.colors[d];
+                        dots.appendChild(dot);
+                    }
+
+                    var name = document.createElement('span');
+                    name.textContent = preset.name;
+
+                    btn.appendChild(dots);
+                    btn.appendChild(name);
+                    btn.onclick = function () { applyPreset(preset.colors); };
+                    grid.appendChild(btn);
+                })(PRESETS[p]);
+            }
+        }
+
+        // ===== Cloth Color =====
+        function buildClothPresets() {
+            var container = document.getElementById('clothPresets');
+            container.innerHTML = '';
+
+            for (var c = 0; c < CLOTH_PRESETS.length; c++) {
+                (function (cp) {
+                    var swatch = document.createElement('div');
+                    swatch.className = 'cloth-swatch' + (cp.color === clothColor ? ' active' : '');
+                    swatch.style.background = cp.color;
+                    swatch.title = cp.name;
+                    swatch.onclick = function () {
+                        setClothColor(cp.color);
+                    };
+                    container.appendChild(swatch);
+                })(CLOTH_PRESETS[c]);
+            }
+
+            var picker = document.getElementById('clothColorPicker');
+            picker.value = clothColor;
+            picker.addEventListener('input', function (e) {
+                setClothColor(e.target.value);
+            });
+        }
+
+        function setClothColor(color) {
+            clothColor = color;
+            document.getElementById('clothColorPicker').value = color;
+            document.getElementById('clothHex').textContent = color;
+
+            // Update canvas container background
+            var container = document.getElementById('canvasContainer');
+            if (container) container.style.background = color;
+            // Update all-parts card backgrounds
+            var cards = document.querySelectorAll('.all-parts-card');
+            cards.forEach(function (card) { card.style.background = color; });
+
+            // Update active swatch indicator
+            var swatches = document.querySelectorAll('.cloth-swatch');
+            swatches.forEach(function (s) {
+                s.classList.toggle('active', s.style.backgroundColor === document.createElement('div').style.backgroundColor || false);
+            });
+            // Simple active toggle: remove all, set matching
+            for (var i = 0; i < swatches.length; i++) {
+                swatches[i].classList.remove('active');
+                if (CLOTH_PRESETS[i] && CLOTH_PRESETS[i].color.toLowerCase() === color.toLowerCase()) {
+                    swatches[i].classList.add('active');
+                }
+            }
+
+            redraw();
+        }
+
+        function applyPreset(colors) {
+            for (var i = 0; i < layerColors.length; i++) {
+                layerColors[i] = colors[i % colors.length];
+                var input = document.querySelector('input[data-idx="' + i + '"]');
+                if (input) input.value = layerColors[i];
+                var hex = document.getElementById('hex-' + i);
+                if (hex) hex.textContent = layerColors[i];
+            }
+            redraw();
+        }
+
+        // ===== Loading =====
+        function showLoading(show) {
+            var overlay = document.getElementById('loadingOverlay');
+            var container = document.getElementById('canvasContainer');
+            if (show) {
+                container.style.display = 'block';
+                document.getElementById('allPartsGrid').style.display = 'none';
+                overlay.classList.remove('hidden');
+            } else {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // ===== Info =====
+        function updateInfo() {
+            var info = document.getElementById('canvasInfo');
+            if (!currentDesign) { info.textContent = ''; return; }
+
+            var parts = designIndex[currentDesign];
+            var segs = 0, layers = 0;
+            if (currentPart) {
+                var d = stitchDataStore[currentDesign + '/' + currentPart];
+                if (d) { segs = d.segments.length; layers = d.numLayers; }
+            } else {
+                for (var i = 0; i < parts.length; i++) {
+                    var d2 = stitchDataStore[currentDesign + '/' + parts[i]];
+                    if (d2) { segs += d2.segments.length; layers = Math.max(layers, d2.numLayers); }
+                }
+            }
+
+            info.innerHTML = '<strong>' + currentDesign + '</strong>' +
+                (currentPart ? ' &mdash; ' + currentPart : ' &mdash; All Parts') +
+                ' &nbsp;|&nbsp; ' + layers + ' color layers &nbsp;|&nbsp; ' + segs + ' segments';
+        }
+
+        // ===== Start =====
+        init();
+    </script>
+</body>
+
+</html>
